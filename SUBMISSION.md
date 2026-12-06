@@ -2,7 +2,7 @@
 **Candidate Name:** Shreena Mani
 **Institution & Roll Identifier:** VIT Bhopal | Roll Number: 23BSA10066
 **GitHub Repository Link:** `https://github.com/ItsShreena/VoiceGuard`
-**Target Commit Hash:** Final frozen commit SHA supplied separately to the coordinator.
+**Target Commit Hash:** 823936650633a49a0f75f381ecbeda29fc9f392b
 
 ---
 
