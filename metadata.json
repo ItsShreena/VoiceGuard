@@ -1,0 +1,6 @@
+{
+  "name": "VOICEGUARD",
+  "description": "Independent AI Voice Agent Safety Auditing & Invariant Verification Platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

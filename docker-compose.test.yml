@@ -1,0 +1,5 @@
+services:
+  postgres:
+    ports:
+      # Localhost-only binding for running host-side integration tests (never expose 0.0.0.0)
+      - "127.0.0.1:${POSTGRES_TEST_PORT:-5432}:5432"

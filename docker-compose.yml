@@ -1,0 +1,93 @@
+services:
+  postgres:
+    image: postgres:16.8-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-voiceguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voiceguard_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-voiceguard}
+    volumes:
+      - voiceguard_pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_TEST_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-voiceguard} -d ${POSTGRES_DB:-voiceguard}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - voiceguard_net
+
+  voiceguard-1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${PORT_1:-3001}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      VOICEGUARD_INSTANCE_ID: voiceguard-1
+      DATABASE_URL: postgresql://${POSTGRES_USER:-voiceguard}:${POSTGRES_PASSWORD:-voiceguard_local_dev}@postgres:5432/${POSTGRES_DB:-voiceguard}
+      PGPOOL_MAX: ${PGPOOL_MAX:-20}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      APP_URL: ${APP_URL:-http://localhost:3001}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - voiceguard_net
+
+  voiceguard-2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${PORT_2:-3002}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      VOICEGUARD_INSTANCE_ID: voiceguard-2
+      DATABASE_URL: postgresql://${POSTGRES_USER:-voiceguard}:${POSTGRES_PASSWORD:-voiceguard_local_dev}@postgres:5432/${POSTGRES_DB:-voiceguard}
+      PGPOOL_MAX: ${PGPOOL_MAX:-20}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      APP_URL: ${APP_URL:-http://localhost:3002}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - voiceguard_net
+
+volumes:
+  voiceguard_pgdata:
+
+networks:
+  voiceguard_net:
+    driver: bridge
